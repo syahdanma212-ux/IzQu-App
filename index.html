@@ -2,7 +2,8 @@
 <html lang="id"><head><meta charset="utf-8">
 <title>IzQu – Asisten Guru</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#044d22">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1714" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="izqu-icon-192.png">
 <link rel="icon" href="izqu-icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -59,12 +60,12 @@ nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width
 nav button.on{color:var(--pr);font-weight:700}
 .note{background:var(--pr2);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--ink)}
 details summary{cursor:pointer;font-weight:600}
-#spl{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:radial-gradient(circle at 50% 38%,#0a6b3a,#03281a);transition:opacity .4s}
+#spl{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#fff;transition:opacity .4s}
 #spl.off{opacity:0;pointer-events:none}
-#spl img{width:156px;height:156px;border-radius:34px;box-shadow:0 14px 44px rgba(0,0,0,.4)}
-#spl .bar{width:170px;height:4px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}
-#spl .bar i{display:block;width:0;height:100%;background:#e0b24a;border-radius:4px}
-#spl .ld{color:#d4ebe3;font-size:14px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+#spl img{width:156px;height:156px;border-radius:34px;box-shadow:0 12px 34px rgba(8,60,38,.28)}
+#spl .bar{width:170px;height:5px;border-radius:5px;background:#e3ebe7;overflow:hidden}
+#spl .bar i{display:block;width:0;height:100%;background:linear-gradient(90deg,#0f7a55,#d9a21b);border-radius:5px}
+#spl .ld{color:#4a5d57;font-size:14px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 @keyframes ld{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
 #tst{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%) scale(.92);display:flex;flex-direction:column;align-items:center;gap:12px;background:var(--sf);color:var(--ink);border:1px solid var(--ln);padding:24px 30px;border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:60;max-width:84vw;text-align:center;font-weight:600}
 #tst.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
