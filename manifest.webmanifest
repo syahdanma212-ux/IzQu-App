@@ -1,0 +1,17 @@
+{
+  "name": "IzQu – Asisten Guru",
+  "short_name": "IzQu",
+  "description": "Asisten guru SDQu Izzatul Qur'an: absen, nilai, LDS, dan ujian Qur'an.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "izqu-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "izqu-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "izqu-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
