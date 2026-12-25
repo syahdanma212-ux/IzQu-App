@@ -191,7 +191,7 @@ N.forEach(([f,a,d])=>{const o=qrAC.createOscillator(),g=qrAC.createGain();o.freq
 try{if(!window.speechSynthesis)return;clearTimeout(qrTunda);speechSynthesis.cancel();if(jenis=="gagal")return;
 const u=new SpeechSynthesisUtterance(jenis=="hadir"?"Alhamdulillah, "+nama+" hadir.":"Eeeeeehhhhh, kamu sudah absen!");u.lang="id-ID";if(jenis=="sudah"){u.rate=.85;u.pitch=1.3}
 qrTunda=setTimeout(()=>speechSynthesis.speak(u),600)}catch(e){}}
-function qrBuka(){qrSuaraSiap();if(!qrBoleh())return;if(!sbS)return sbLogin();sinkron();tgl=hariIni();R();qrLapis(`<b>Absen ${fd(tgl)}</b><video id="qrv" playsinline muted></video><div id="qrm" role="status">Arahkan kamera ke kartu siswa.</div><button id="qrt" class="p" onclick="qrStream?qrStop():qrMulai()">Mulai pindai</button><button onclick="sbKeluar()">Keluar dari server</button>`);qrMulai()}
+function qrBuka(){sbLanjut=null;qrSuaraSiap();if(!qrBoleh())return;if(!sbS)return sbLogin();sinkron();tgl=hariIni();R();qrLapis(`<b>Absen ${fd(tgl)}</b><video id="qrv" playsinline muted></video><div id="qrm" role="status">Arahkan kamera ke kartu siswa.</div><button id="qrt" class="p" onclick="qrStream?qrStop():qrMulai()">Mulai pindai</button><button onclick="sbKeluar()">Keluar dari server</button>`);qrMulai()}
 function qrPesan(t,w){const m=$("#qrm");if(m){m.textContent=t;m.className=w||""}}
 async function qrMulai(){qrSuaraSiap();qrStop();const run=qrRun;if(!qrBoleh())return;try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280}},audio:false});const v=$("#qrv");if(run!==qrRun||!v){st.getTracks().forEach(t=>t.stop());return}qrStream=st;v.srcObject=st;await v.play();$("#qrt").textContent="Hentikan pindai";qrPesan("Arahkan kamera ke kartu siswa.");
 const c=document.createElement("canvas"),g=c.getContext("2d",{willReadFrequently:true});const loop=()=>{if(run!==qrRun)return;if(v.videoWidth){const k=Math.min(1,800/v.videoWidth);c.width=v.videoWidth*k;c.height=v.videoHeight*k;g.drawImage(v,0,0,c.width,c.height);const r=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);if(r&&r.data)qrCatat(r.data)}setTimeout(loop,200)};loop()}catch(e){qrStop();qrPesan("Kamera tidak bisa dibuka. Izinkan akses kamera dan buka aplikasi lewat alamat https.","no")}}
@@ -223,7 +223,7 @@ function sbNanti(){clearTimeout(sbT);sbT=setTimeout(sinkron,1500)}
 const sbTeks=()=>sbS?(sbInfo||"Server tersambung"):"Server: belum login (tekan Scan QR)";
 function sbLabel(){const e=$("#sbi");if(e)e.textContent=sbTeks()}
 function sbLogin(){qrLapis(`<b>Login guru (server)</b><label class="fl">Email<input id="sbe" type="email" autocomplete="username"></label><label class="fl">Kata sandi<input id="sbp" type="password" autocomplete="current-password"></label><div id="qrm" role="status"></div><button class="p" onclick="sbMasuk()">Masuk</button>`)}
-async function sbMasuk(){qrSuaraSiap();const email=$("#sbe").value.trim(),password=$("#sbp").value;qrPesan("Memeriksa…");try{await sbAuth("password",{email,password});await sinkron();await hqFetch();R();qrBuka()}catch(e){qrPesan(navigator.onLine?"Email atau kata sandi salah, atau server tidak bisa dihubungi.":"Tidak ada internet.","no")}}
+async function sbMasuk(){qrSuaraSiap();const email=$("#sbe").value.trim(),password=$("#sbp").value;qrPesan("Memeriksa…");try{await sbAuth("password",{email,password});await sinkron();await hqFetch();R();const f=sbLanjut;sbLanjut=null;if(f){qrTutup();f()}else qrBuka()}catch(e){qrPesan(navigator.onLine?"Email atau kata sandi salah, atau server tidak bisa dihubungi.":"Tidak ada internet.","no")}}
 function sbKeluar(){sbSet(null);sbInfo="";qrTutup();R()}
 async function qrCatat(kode){if(!qrBoleh())return qrTutup();const now=Date.now(),sama=kode===qrLast&&now-qrAt<3000;qrLast=kode;qrAt=now;if(sama||sbBusy)return;
 if(!/^[2-9A-HJ-NP-Z]{26}$/.test(kode))return qrBel("gagal"),qrPesan("QR Code tidak valid atau data siswa tidak ditemukan.","no");
@@ -252,7 +252,7 @@ const mig=()=>{Object.values(db.n||{}).forEach(m=>Object.values(m).forEach(d=>{i
 db.ld=db.ld||{};Object.keys(db.ld).forEach(k=>{if(/^\d{4}-\d{2}$/.test(k)){const p=k.split("-"),last=new Date(+p[0],+p[1],0).getDate(),nk=k+"-01|"+k+"-"+String(last).padStart(2,"0");db.ld[nk]=Object.assign(db.ld[nk]||{},db.ld[k]);delete db.ld[k]}});if(!db.mgb){Object.values(db.ld).forEach(m=>Object.values(m).forEach(r=>{const o=r&&r.bbk;if(o&&o.s)o.s=[...new Set(o.s.map(i=>i<=1?0:i-1))].sort()}));db.mgb=1}};mig();
 hAuto();
 gInit();
-const save=()=>{try{localStorage.setItem("izqu1",JSON.stringify(db))}catch(e){}sbNanti()};
+const save=()=>{try{localStorage.setItem("izqu1",JSON.stringify(db))}catch(e){}sbNanti();cdNanti()};
 const num=v=>(v===undefined||v===""||v===null||isNaN(v))?null:+v;
 const avg=a=>{a=a.filter(x=>x!==null&&x!==undefined);return a.length?a.reduce((p,c)=>p+c,0)/a.length:null};
 const f1=x=>x==null?"–":x.toFixed(1).replace(".",",");
@@ -286,7 +286,7 @@ return`<div class="fx"><button class="gt" onclick="go('akun')" aria-label="Buka 
 <div class="stat"><div><b>${db.s.length}</b><span>Siswa</span></div><div><b>${h}</b><span>Hadir hari ini</span></div><div><b>${all.filter(x=>x!==null&&x<70).length}</b><span>Rata-rata di bawah 70</span></div></div>
 <div class="card ab2"><b>Tentang IzQu App</b><p class="mu">IzQu App adalah asisten guru untuk mencatat absen, nilai, perkembangan siswa, dan hasil ujian Qur’an dalam satu aplikasi. Data tersimpan di perangkat ini, dan rekap bisa diunduh sebagai Excel atau dicetak sebagai PDF.</p></div>
 <div class="card"><div class="row"><div><b>Absen wajah</b><div class="mu">Tahap berikutnya, setelah aplikasi dipasang di hosting sendiri dan ada izin wali santri.</div></div></div></div>
-${pinCard()}<div class="card"><details><summary>Cadangan data</summary><p class="mu">Data tersimpan di browser perangkat ini. Salin teks di bawah dan simpan di tempat aman. Untuk memulihkan, tempel teksnya di kotak kedua.</p>
+${cdCard()}${pinCard()}<div class="card"><details><summary>Cadangan data</summary><p class="mu">Data tersimpan di browser perangkat ini. Salin teks di bawah dan simpan di tempat aman. Untuk memulihkan, tempel teksnya di kotak kedua.</p>
 <textarea id="bk" rows="4" readonly onfocus="this.select()">${JSON.stringify({...db,pin:undefined,pl:undefined}).replace(/</g,"&lt;")}</textarea>
 <p class="mu">Pulihkan dari cadangan</p><textarea id="rs" rows="3" placeholder="Tempel teks cadangan di sini"></textarea>
 <p><button class="p" onclick="pulih()">Pulihkan data</button></p><p class="mu" id="pm">${msg}</p></details></div></div>`}
@@ -316,7 +316,8 @@ if(!nama||!kelas){m.textContent="Nama guru dan kelas wajib diisi.";return}
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){m.textContent="Format email belum benar. Contoh: nama@email.com";return}
 db.u={...(db.lastU||{}),nama,kelas,smt:$("#ls").value,email};db.lastU=db.u;save();tab="home";spl(900);R();tst("Data guru tersimpan")}
 function keluar(){sbSet(null);qrTutup();db.u=null;save();R()}
-function pulih(){try{const d=JSON.parse($("#rs").value);if(!d.s||!d.n)throw 0;d.s.forEach(s=>{const o=db.s.find(x=>x.id===s.id&&x.n===s.n);if(o){if(!s.uid)s.uid=o.uid;if(!s.tk)s.tk=o.tk}});delete d.sb;delete d.hps;d.pin=db.pin;d.pl=db.pl;db=d;mig();save();msg="Data berhasil dipulihkan.";R();tst("Data berhasil dipulihkan")}catch(e){$("#pm").textContent="Teks cadangan tidak valid. Salin ulang dari kotak pertama."}}
+function terapkan(d){d.s.forEach(s=>{const o=db.s.find(x=>x.id===s.id&&x.n===s.n);if(o){if(!s.uid)s.uid=o.uid;if(!s.tk)s.tk=o.tk}});delete d.sb;delete d.hps;d.pin=db.pin;d.pl=db.pl;db=d;mig();save()}
+function pulih(){try{const d=JSON.parse($("#rs").value);if(!d.s||!d.n)throw 0;terapkan(d);msg="Data berhasil dipulihkan.";R();tst("Data berhasil dipulihkan")}catch(e){$("#pm").textContent="Teks cadangan tidak valid. Salin ulang dari kotak pertama."}}
 let sst="kelas",hed=0;
 const hSw=()=>hList().filter(x=>!x.m||x.r);
 function vSiswa(){return`<h1>Siswa</h1><div class="swt"><button class="${sst=="kelas"?"on":""}" onclick="sst='kelas';R()">Kelas ${esc((db.u&&db.u.kelas)||"")} · ${db.s.length}</button><button class="${sst=="halaqoh"?"on":""}" onclick="sst='halaqoh';R()">Halaqoh · ${hSw().length}</button></div>${sst=="halaqoh"?vSH():vSK()}`}
@@ -672,6 +673,25 @@ function vPin(){return`<div class="lg fx"><div class="lo"><img src="${lg()}" alt
 async function bukaPin(){const v=$("#pn").value,h=await hs(v);if(h===db.pin){if(!db.pl){db.pl=v.length;save()}ok=true;spl(700);R()}else{$("#pm2").textContent="PIN salah, coba lagi";$("#pn").value=""}}
 async function pinIn(v){const e=$("#pn"),m=$("#pm2");v=v.replace(/\D/g,"");if(e&&e.value!==v)e.value=v;if(m)m.textContent="";if(v.length<4)return;const h=await hs(v);const c=$("#pn");if(!c||c.value!==v)return;
 if(h===db.pin){if(!db.pl){db.pl=v.length;save()}ok=true;spl(700);R()}else if(v.length>=(db.pl||6)){$("#pm2").textContent="PIN salah, coba lagi";c.value=""}}
+let sbLanjut=null,cdT=0,cdLast="",cdErr="",cdList=null,cdPilih="";
+const cdIsi=()=>JSON.stringify({...db,pin:undefined,pl:undefined,sb:undefined,hps:undefined});
+const cdBaca=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const cdWaktu=t=>new Date(t).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+function cdNanti(){clearTimeout(cdT);cdT=setTimeout(cdKirim,5000)}
+// HP tanpa siswa tidak pernah mengirim, supaya cadangan lama tidak tertimpa data kosong
+async function cdKirim(paksa){if(!sbS||!db.u||!db.s.length)return false;const isi=cdIsi();if(!paksa&&isi===cdLast)return true;
+try{await sbAntre(()=>sbReq("cadangan?on_conflict=user_id,hari","POST",[{hari:hariIni(),data:JSON.parse(isi),diubah:new Date().toISOString()}],"resolution=merge-duplicates"));cdLast=isi;cdErr="";try{localStorage.setItem("izqu_cad",Date.now())}catch(e){}cdLabel();return true}
+catch(e){cdErr=navigator.onLine?e.message:"tidak ada internet";cdLabel();return false}}
+function cdTeks(){if(!sbS)return"Belum masuk ke server, jadi belum dicadangkan.";const t=+cdBaca("izqu_cad");return(t?"Terakhir dicadangkan "+cdWaktu(t):"Belum pernah dicadangkan")+(cdErr?" · Gagal: "+cdErr:"")}
+function cdLabel(){const e=$("#cdi");if(e)e.textContent=cdTeks()}
+function cdMasuk(){sbLanjut=()=>{R();cdKirim()};sbLogin()}
+async function cdSekarang(){if(!db.s.length)return tst("Belum ada siswa untuk dicadangkan");tst(await cdKirim(true)?"Cadangan online tersimpan":"Gagal mencadangkan")}
+async function cdBuka(){try{cdList=await sbAntre(()=>sbReq("cadangan?select=hari,diubah,siswa:data->s&order=hari.desc&limit=30"));cdPilih="";R()}catch(e){cdErr=e.message;cdLabel();tst("Gagal membuka daftar cadangan")}}
+async function cdAmbil(h){if(cdPilih!==h){cdPilih=h;return R()}try{const r=await sbAntre(()=>sbReq("cadangan?select=data&hari=eq."+h)),d=r&&r[0]&&r[0].data;if(!d||!d.s||!d.n)throw 0;
+clearTimeout(cdT);try{localStorage.setItem("izqu_sebelum",cdIsi())}catch(e){}terapkan(d);cdList=null;R();tst("Data berhasil dipulihkan")}catch(e){tst("Gagal memulihkan")}}
+function cdBatal(){const t=cdBaca("izqu_sebelum");if(!t)return;terapkan(JSON.parse(t));try{localStorage.removeItem("izqu_sebelum")}catch(e){}R();tst("Pemulihan dibatalkan")}
+function cdCard(){return`<div class="card"><b>Cadangan online</b><p class="mu" id="cdi">${esc(cdTeks())}</p>${!sbS?'<button class="p" onclick="cdMasuk()">Masuk server</button>':`<button class="p" onclick="cdSekarang()">Cadangkan sekarang</button> <button onclick="cdBuka()">Pulihkan</button>${cdList?(cdList.length?'<p class="mu">Pilih tanggal. Data di HP ini akan diganti.</p>'+cdList.map(x=>`<div class="row" style="margin-top:8px"><div>${fd(x.hari)}<div class="mu">${(x.siswa||[]).length} siswa · ${cdWaktu(x.diubah)}</div></div><button class="${cdPilih==x.hari?"d":""}" onclick="cdAmbil('${x.hari}')">${cdPilih==x.hari?"Yakin ganti?":"Pilih"}</button></div>`).join(""):'<p class="mu">Belum ada cadangan online.</p>'):""}`}${cdBaca("izqu_sebelum")?'<p><button onclick="cdBatal()">Batalkan pemulihan terakhir</button></p>':""}</div>`}
+setInterval(cdKirim,60000);addEventListener("online",()=>cdKirim());addEventListener("load",()=>setTimeout(cdKirim,4000));document.addEventListener("visibilitychange",()=>{if(document.hidden)cdKirim()});
 function pinCard(){return`<div class="card"><div class="row"><div><b>Kunci PIN</b><div class="mu">${db.pin?"Aktif, diminta setiap aplikasi dibuka.":"Belum aktif."}</div></div><div class="row">${db.pin?'<button onclick="ok=false;R()">Kunci</button>':""}<button onclick="pf=pf?0:1;R()">${db.pin?"Ubah":"Aktifkan"}</button></div></div>${pf?`<div style="margin-top:10px"><input id="p1" type="password" inputmode="numeric" maxlength="6" placeholder="PIN baru (4–6 angka)"><input id="p2" type="password" inputmode="numeric" maxlength="6" placeholder="Ulangi PIN" style="margin-top:8px"><p class="note" style="margin:10px 0">Catat PIN-mu. Kalau lupa, satu-satunya cara adalah menghapus data aplikasi, dan semua data hilang kecuali ada cadangan.</p><p class="mu" id="pm3"></p><div class="row" style="justify-content:flex-end">${db.pin?'<button class="d" onclick="matiPin()">Matikan PIN</button>':""}<button class="p" onclick="simpanPin()">Simpan PIN</button></div></div>`:""}</div>`}
 async function simpanPin(){const a=$("#p1").value,b=$("#p2").value,m=$("#pm3");if(!/^\d{4,6}$/.test(a)){m.textContent="PIN harus 4–6 angka.";return}if(a!==b){m.textContent="Kedua PIN belum sama.";return}db.pin=await hs(a);db.pl=a.length;ok=true;pf=0;save();R();tst("PIN tersimpan")}
 function matiPin(){delete db.pin;delete db.pl;pf=0;save();R()}
