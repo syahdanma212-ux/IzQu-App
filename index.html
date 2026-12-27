@@ -234,7 +234,7 @@ if(r.hasil=="hadir"){qrPesan(who+" tercatat HADIR.","okk");qrBel("hadir",s.n);if
 catch(e){qrLast="";qrBel("gagal");if(!sbS)sbLogin();else qrPesan(navigator.onLine?"Gagal: "+e.message:"Tidak ada internet. Gunakan absen manual.","no")}finally{sbBusy=false}}
 addEventListener("online",sinkron);addEventListener("load",()=>setTimeout(sinkron,2000));
 function nolTanya(){qrLapis(`<b>Mulai dari nol?</b><div>Semua siswa kelas (${db.s.length}), absensi, dan nilainya akan dihapus, juga dari server. Data halaqoh tetap ada. Salin Cadangan data dulu jika ragu.</div><button class="d" onclick="nolHapus()">Ya, hapus siswa kelas</button>`)}
-function nolHapus(){db.h=db.h||[];db.h.forEach(x=>{if(x.r){const s=db.s.find(y=>y.id===x.r);if(s){x.n=s.full||s.n;x.k=String((db.u&&db.u.kelas)||"-");delete x.r}}});qrTutup();db.s.map(s=>s.id).forEach(hapus);db.at={};save();R();tst("Data siswa kelas sudah dikosongkan")}
+function nolHapus(){cdKirim(true);db.h=db.h||[];db.h.forEach(x=>{if(x.r){const s=db.s.find(y=>y.id===x.r);if(s){x.n=s.full||s.n;x.k=String((db.u&&db.u.kelas)||"-");delete x.r}}});qrTutup();db.s.map(s=>s.id).forEach(hapus);db.at={};save();R();tst("Data siswa kelas sudah dikosongkan")}
 const rg=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 const TPR=[rg(1,10),rg(11,20),rg(21,30)];
 const std=(n,u=[])=>({n,u});
@@ -345,7 +345,7 @@ function hHps(id){const x=(db.h||[]).find(y=>y.id===id);if(x&&x.m)return;if(x&&!
 function tambah(){const v=$("#nn").value.trim();if(!v)return;db.s.push({id:db.nx++,n:v,full:v});uidAll();save();R();tst("Siswa baru tersimpan")}
 const esc=x=>String(x).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 function simpanEd(id){const n=$("#ef").value.trim(),s=db.s.find(x=>x.id===id);if(!n||!s)return;s.n=n;s.full=n;ed=0;save();R();tst("Data siswa tersimpan")}
-function hapus(id){const su=db.s.find(s=>s.id===id);if(su)(db.hps=db.hps||[]).push(su.uid);db.s=db.s.filter(s=>s.id!==id);if(db.q)delete db.q[id];db.l=(db.l||[]).filter(x=>!(x.j=="kelas"&&x.sid===id));Object.values(db.a).forEach(a=>delete a[id]);Object.values(db.n).forEach(a=>delete a[id]);Object.values(db.ld||{}).forEach(m=>delete m[id]);db.h=(db.h||[]).filter(x=>x.r!==id);del=0;save();R()}
+function hapus(id,i){if(i===undefined)cdKirim(true);const su=db.s.find(s=>s.id===id);if(su)(db.hps=db.hps||[]).push(su.uid);db.s=db.s.filter(s=>s.id!==id);if(db.q)delete db.q[id];db.l=(db.l||[]).filter(x=>!(x.j=="kelas"&&x.sid===id));Object.values(db.a).forEach(a=>delete a[id]);Object.values(db.n).forEach(a=>delete a[id]);Object.values(db.ld||{}).forEach(m=>delete m[id]);db.h=(db.h||[]).filter(x=>x.r!==id);del=0;save();R()}
 function vAbsen(){if(av!="hari")return vRA();const ab=db.a[tgl]||{},c=k=>Object.values(ab).filter(x=>x==k).length;
 return`<h1>Absen</h1>${sw()}<p class="sub">Ketuk status tiap siswa. Tersimpan otomatis.</p>
 <div class="card"><input type="date" value="${tgl}" onchange="tgl=this.value||tgl;R()"></div>
@@ -679,15 +679,24 @@ const cdBaca=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const cdWaktu=t=>new Date(t).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 function cdNanti(){clearTimeout(cdT);cdT=setTimeout(cdKirim,5000)}
 // HP tanpa siswa tidak pernah mengirim, supaya cadangan lama tidak tertimpa data kosong
-async function cdKirim(paksa){if(!sbS||!db.u||!db.s.length)return false;const isi=cdIsi();if(!paksa&&isi===cdLast)return true;
-try{await sbAntre(()=>sbReq("cadangan?on_conflict=user_id,hari","POST",[{hari:hariIni(),data:JSON.parse(isi),diubah:new Date().toISOString()}],"resolution=merge-duplicates"));cdLast=isi;cdErr="";try{localStorage.setItem("izqu_cad",Date.now())}catch(e){}cdLabel();return true}
-catch(e){cdErr=navigator.onLine?e.message:"tidak ada internet";cdLabel();return false}}
+const cdSidik=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+"."+h};
+const cdHp=()=>/Android/i.test(navigator.userAgent)?"HP Android":/iPhone|iPad/i.test(navigator.userAgent)?"iPhone/iPad":"Komputer";
+let cdJalan="";
+// hanya menambah versi baru; otomatis paling sering sekali per jam, paksa = tombol manual atau sebelum menghapus
+async function cdKirim(paksa){if(!sbS||!db.u||!db.s.length)return false;const isi=cdIsi(),sidik=cdSidik(isi);
+if(!paksa&&(cdJalan===sidik||cdBaca("izqu_cadh")===sidik||Date.now()-(+cdBaca("izqu_cadv")||0)<36e5))return true;cdJalan=sidik;
+try{await sbAntre(()=>sbReq("cadangan_versi","POST",[{perangkat:cdHp(),data:JSON.parse(isi)}],"return=minimal"));cdErr="";try{localStorage.setItem("izqu_cadh",sidik);localStorage.setItem("izqu_cadv",Date.now());localStorage.setItem("izqu_cad",Date.now())}catch(e){}cdLabel();return true}
+catch(e){cdErr=navigator.onLine?e.message:"tidak ada internet";cdLabel();return false}finally{cdJalan=""}}
 function cdTeks(){if(!sbS)return"Belum masuk ke server, jadi belum dicadangkan.";const t=+cdBaca("izqu_cad");return(t?"Terakhir dicadangkan "+cdWaktu(t):"Belum pernah dicadangkan")+(cdErr?" · Gagal: "+cdErr:"")}
 function cdLabel(){const e=$("#cdi");if(e)e.textContent=cdTeks()}
 function cdMasuk(){sbLanjut=()=>{R();cdKirim()};sbLogin()}
 async function cdSekarang(){if(!db.s.length)return tst("Belum ada siswa untuk dicadangkan");tst(await cdKirim(true)?"Cadangan online tersimpan":"Gagal mencadangkan")}
-async function cdBuka(){try{cdList=await sbAntre(()=>sbReq("cadangan?select=hari,diubah,siswa:data->s&order=hari.desc&limit=30"));cdPilih="";R()}catch(e){cdErr=e.message;cdLabel();tst("Gagal membuka daftar cadangan")}}
-async function cdAmbil(h){if(!/^\d{4}-\d{2}-\d{2}$/.test(h))return;try{const r=await sbAntre(()=>sbReq("cadangan?select=data&hari=eq."+h)),d=r&&r[0]&&r[0].data;if(!d)return tst("Cadangan tidak ditemukan");const m=cdSiap(d);if(m)qrLapis(`<b>Cadangan ditolak</b><div>${esc(m)}. Data di HP tidak diubah.</div>`)}catch(e){tst("Gagal mengambil cadangan")}}
+async function cdBuka(){try{const v=await sbAntre(()=>sbReq("cadangan_versi?select=id,dibuat,perangkat,ringkasan,berkurang&order=id.desc&limit=60"));let h=[];try{h=await sbAntre(()=>sbReq("cadangan?select=hari,diubah,siswa:data->s&order=hari.desc&limit=30"))}catch(e){}cdList={v:v||[],h:h||[]};R()}catch(e){cdErr=e.message;cdLabel();tst("Gagal membuka daftar cadangan")}}
+async function cdAmbil(jenis,k){k=String(k);if(!(jenis==="v"?/^\d+$/:/^\d{4}-\d{2}-\d{2}$/).test(k))return;try{const r=await sbAntre(()=>sbReq(jenis==="v"?"cadangan_versi?select=data&id=eq."+k:"cadangan?select=data&hari=eq."+k)),d=r&&r[0]&&r[0].data;if(!d)return tst("Cadangan tidak ditemukan");const m=cdSiap(d);if(m)qrLapis(`<b>Cadangan ditolak</b><div>${esc(m)}. Data di HP tidak diubah.</div>`)}catch(e){tst("Gagal mengambil cadangan")}}
+function cdDaftar(){const baris=(judul,ket,aksi)=>`<div class="row" style="margin-top:8px"><div>${judul}<div class="mu">${ket}</div></div><button onclick="${aksi}">Pilih</button></div>`;
+const v=cdList.v.map(x=>{const r=x.ringkasan||{};return baris(`${cdWaktu(x.dibuat)}${x.berkurang?' <span class="bd">berkurang</span>':""}`,`${+r.siswa||0} siswa · ${+r.nilai||0} nilai · ${+r.absen||0} absen · ${esc(x.perangkat||"")}`,`cdAmbil('v',${+x.id})`)}).join("");
+const h=cdList.h.map(x=>baris(fd(x.hari),`${(x.siswa||[]).length} siswa · ${cdWaktu(x.diubah)}`,`cdAmbil('h','${esc(x.hari)}')`)).join("");
+return`<p class="mu">Pilih versi. Perbandingan ditampilkan dulu sebelum data diganti.</p>${v||'<p class="mu">Belum ada versi.</p>'}${h?`<details style="margin-top:12px"><summary>Cadangan harian lama</summary>${h}</details>`:""}`}
 function cdBatal(){const o=cdSalinan();if(!o)return R();qrLapis(`<b>Batalkan pemulihan?</b><div>Data kembali ke keadaan sebelum dipulihkan (${cdWaktu(o.t)}). Perubahan sesudahnya hilang.</div><button class="d" onclick="cdBatalYa()">Ya, kembalikan</button>`)}
 function cdBatalYa(){const o=cdSalinan();qrTutup();if(!o)return R();try{cdPasang(o.d)}catch(e){return tst("Gagal membatalkan")}cdBuang();R();tst("Pemulihan dibatalkan")}
 // ===== Pemeriksa cadangan: tidak mengubah data apa pun, hanya menolak yang tidak sesuai =====
@@ -743,7 +752,7 @@ delete d.sb;delete d.hps;delete d.pin;delete d.pl;if(db.pin){d.pin=db.pin;d.pl=d
 db=d;mig();localStorage.setItem("izqu1",JSON.stringify(db))}
 catch(e){db=lama;try{localStorage.setItem("izqu1",teksLama)}catch(x){}throw e}
 sbNanti();cdNanti()}
-function cdJalankan(){const d=cdCalon;cdCalon=null;qrTutup();if(!d)return;clearTimeout(cdT);
+function cdJalankan(){const d=cdCalon;cdCalon=null;qrTutup();if(!d)return;clearTimeout(cdT);cdKirim(true);
 try{localStorage.setItem("izqu_sebelum",JSON.stringify({t:Date.now(),d:JSON.parse(cdIsi())}))}catch(e){return tst("Dibatalkan: salinan data tidak bisa dibuat")}
 try{cdPasang(d)}catch(e){return tst("Gagal memulihkan. Data lama tetap dipakai")}
 cdList=null;R();tst("Data berhasil dipulihkan")}
@@ -752,7 +761,7 @@ if(!o.t){o={t:Date.now(),d:o};localStorage.setItem("izqu_sebelum",JSON.stringify
 if(Date.now()-o.t>864e5){localStorage.removeItem("izqu_sebelum");return null}return o}catch(e){return null}}
 function cdBuang(){try{localStorage.removeItem("izqu_sebelum")}catch(e){}}
 cdSalinan();
-function cdCard(){return`<div class="card"><b>Cadangan online</b><p class="mu" id="cdi">${esc(cdTeks())}</p>${!sbS?'<button class="p" onclick="cdMasuk()">Masuk server</button>':`<button class="p" onclick="cdSekarang()">Cadangkan sekarang</button> <button onclick="cdBuka()">Pulihkan</button>${cdList?(cdList.length?'<p class="mu">Pilih tanggal. Data di HP ini akan diganti.</p>'+cdList.map(x=>`<div class="row" style="margin-top:8px"><div>${fd(x.hari)}<div class="mu">${(x.siswa||[]).length} siswa · ${cdWaktu(x.diubah)}</div></div><button onclick="cdAmbil('${esc(x.hari)}')">Pilih</button></div>`).join(""):'<p class="mu">Belum ada cadangan online.</p>'):""}`}${cdSalinan()?'<p><button onclick="cdBatal()">Batalkan pemulihan terakhir</button></p>':""}</div>`}
+function cdCard(){return`<div class="card"><b>Cadangan online</b><p class="mu" id="cdi">${esc(cdTeks())}</p>${!sbS?'<button class="p" onclick="cdMasuk()">Masuk server</button>':`<button class="p" onclick="cdSekarang()">Cadangkan sekarang</button> <button onclick="cdBuka()">Pulihkan</button>${cdList?cdDaftar():""}`}${cdSalinan()?'<p><button onclick="cdBatal()">Batalkan pemulihan terakhir</button></p>':""}</div>`}
 setInterval(cdKirim,60000);addEventListener("online",()=>cdKirim());addEventListener("load",()=>setTimeout(cdKirim,4000));document.addEventListener("visibilitychange",()=>{if(document.hidden)cdKirim()});
 function pinCard(){return`<div class="card"><div class="row"><div><b>Kunci PIN</b><div class="mu">${db.pin?"Aktif, diminta setiap aplikasi dibuka.":"Belum aktif."}</div></div><div class="row">${db.pin?'<button onclick="ok=false;R()">Kunci</button>':""}<button onclick="pf=pf?0:1;R()">${db.pin?"Ubah":"Aktifkan"}</button></div></div>${pf?`<div style="margin-top:10px"><input id="p1" type="password" inputmode="numeric" maxlength="6" placeholder="PIN baru (4–6 angka)"><input id="p2" type="password" inputmode="numeric" maxlength="6" placeholder="Ulangi PIN" style="margin-top:8px"><p class="note" style="margin:10px 0">Catat PIN-mu. Kalau lupa, satu-satunya cara adalah menghapus data aplikasi, dan semua data hilang kecuali ada cadangan.</p><p class="mu" id="pm3"></p><div class="row" style="justify-content:flex-end">${db.pin?'<button class="d" onclick="matiPin()">Matikan PIN</button>':""}<button class="p" onclick="simpanPin()">Simpan PIN</button></div></div>`:""}</div>`}
 async function simpanPin(){const a=$("#p1").value,b=$("#p2").value,m=$("#pm3");if(!/^\d{4,6}$/.test(a)){m.textContent="PIN harus 4–6 angka.";return}if(a!==b){m.textContent="Kedua PIN belum sama.";return}db.pin=await hs(a);db.pl=a.length;ok=true;pf=0;save();R();tst("PIN tersimpan")}
@@ -887,7 +896,7 @@ return`<h1>Rekap</h1>${ch}<p class="sub">Satu paragraf per santri, otomatis meng
 ${T.map((x,i)=>`<div class="card"><div class="row"><b>${i+1}. ${esc(x.s.n)}</b>${DK[i]?`<button onclick="salin(${i})">Salin</button>`:""}</div><p style="margin:8px 0 0;line-height:1.55">${DK[i]?esc(DK[i]):'<span class="mu">Belum ada nilai untuk membuat deskripsi.</span>'}</p></div>`).join("")}`}
 function salin(i){const t=DK[i];if(!t)return;try{navigator.clipboard.writeText(t).then(()=>tst("Deskripsi disalin"),()=>tst("Gagal menyalin, tekan lama teksnya"))}catch(e){tst("Gagal menyalin, tekan lama teksnya")}}
 function ab_(id,k){db.a[tgl]=db.a[tgl]||{};if(db.a[tgl][id]==k)delete db.a[tgl][id];else db.a[tgl][id]=k;save();R()}
-function semua(){db.a[tgl]={};db.s.forEach(s=>db.a[tgl][s.id]="H");save();R();tst("Semua hadir, absen tersimpan")}
+function semua(){cdKirim(true);db.a[tgl]={};db.s.forEach(s=>db.a[tgl][s.id]="H");save();R();tst("Semua hadir, absen tersimpan")}
 function vNilai(){const chips=`<div class="chips">${Object.keys(M).map(k=>`<button class="${k==mk?"on":""}" onclick="mk='${k}';sid=0;R()">${M[k].n}</button>`).join("")}</div>`;
 if(!sid)return`<h1>Nilai</h1><p class="sub">Pilih mata pelajaran, lalu ketuk nama siswa.</p>${chips}
 ${db.s.map(s=>{const r=calc(mk,s.id);return`<button class="li" onclick="sid=${+s.id};R();scrollTo(0,0)"><span class="av">${esc(s.n[0]||"?")}</span><div class="grow"><b>${esc(s.n)}</b><div class="mu">TP ${r.tp.map(f1).join(" · ")}</div></div>${r.f!=null&&r.f<70?'<span class="bd">Remedial</span>':""}<b>${f1(r.f)}</b></button>`}).join("")}`;
