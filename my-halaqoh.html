@@ -50,7 +50,7 @@ main{padding-bottom:110px}#t{bottom:104px}
 .op{display:block;width:100%;margin-top:8px;border-radius:16px}.op.ya{background:#1e7d3c;color:#fff}.op.no{background:#555;color:#fff}
 nav button{font-size:12px;min-width:0;padding:6px 0}
 #qrl{position:fixed;inset:0;z-index:20;background:#000e;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:20px;color:#fff;text-align:center}#qrl video{width:100%;max-height:60vh;border-radius:20px;background:#000}#prt{display:none}
-@media print{body>*{display:none!important}#prt{display:grid!important;grid-template-columns:1fr 1fr 1fr;gap:4mm}#prt img{width:100%;break-inside:avoid}}
+@media print{@page{size:A4 portrait;margin:10mm}body{background:#fff}body>*{display:none!important}#prt{display:flex!important;flex-wrap:wrap;gap:4mm}#prt div{padding:2mm;border:.2mm dashed #888;break-inside:avoid}#prt img{display:block;width:30mm;height:40mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
 <main><header><h1>My Halaqoh</h1><p>Catatan hafalan santri. Data tersimpan di perangkat ini, jadi rutin simpan cadangan.</p></header><div id="v"></div></main>
 <nav id="n"></nav><div id="t" role="status" hidden></div>
@@ -105,9 +105,25 @@ function go(t){tutupScan();clearTimeout(iv);G=null;tab=t;del=-1;draw();scrollTo(
 const ST=["Hadir","Sakit","Izin","Alpa"];let hari=kini;
 let aliran,putar=0,akhirScan="",kapan=0,AC;
 const muatQr=t=>{qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"];const q=qrcode(0,"M");q.addData(t);q.make();return q};
-function kartu(n){const c=document.createElement("canvas");c.width=600;c.height=800;const g=c.getContext("2d"),q=muatQr("MYH|"+n),m=q.getModuleCount(),u=Math.floor(440/m),o=(600-u*m)/2;g.fillStyle="#a11a22";g.fillRect(0,0,600,800);g.fillStyle="#fff";g.fillRect(30,190,540,540);g.textAlign="center";g.font="bold 40px sans-serif";const w=n.split(" "),L=[""];w.forEach(k=>{const t=(L[L.length-1]+" "+k).trim();if(g.measureText(t).width>540&&L[L.length-1])L.push(k);else L[L.length-1]=t});L.slice(0,3).forEach((t,i)=>g.fillText(t,300,70+i*46,560));g.fillText("My Halaqoh",300,775);g.fillStyle="#000";for(let r=0;r<m;r++)for(let k=0;k<m;k++)if(q.isDark(r,k))g.fillRect(o+k*u,460-u*m/2+r*u,u,u);return c.toDataURL()}
+function kartu(nm){const c=document.createElement("canvas"),W=709,H=945;c.width=W;c.height=H;const g=c.getContext("2d");
+const P=d=>new Path2D(d),fill=(d,f)=>{g.fillStyle=f;g.fill(P(d))},grad=(x1,x2,a,b)=>{const r=g.createLinearGradient(x1,0,x2,0);r.addColorStop(0,a);r.addColorStop(1,b);return r};
+g.setTransform(W/1002,0,0,H/1350,-10*W/1002,-126*H/1350);
+const tepi=new Path2D();tepi.roundRect(15,131,992,1340,100);g.save();g.clip(tepi);const bg=g.createLinearGradient(0,126,0,490);bg.addColorStop(0,"#ffffff");bg.addColorStop(1,"#fff");g.fillStyle=bg;g.fillRect(10,126,1002,1350);
+[0,1].forEach(m=>{g.save();if(m){g.translate(1022,0);g.scale(-1,1)}const d="M10 126H370C350 190 270 180 235 225C200 265 215 300 170 320C125 338 130 370 85 385C50 398 50 440 10 470Z";fill(d,"#fbe3e1");g.save();g.clip(P(d));g.strokeStyle="#ffffff";g.lineWidth=5;for(let y=140;y<490;y+=62)for(let x=20;x<400;x+=62){for(const a of[0,Math.PI/4]){g.save();g.translate(x,y);g.rotate(a);g.strokeRect(-19,-19,38,38);g.restore()}}g.restore();g.strokeStyle="#f0c4c0";g.lineWidth=9;g.stroke(P("M400 130C378 215 290 200 258 248C225 292 240 320 192 344C148 364 152 396 108 410C70 425 70 465 30 500"));g.restore()});
+const lk=g.createLinearGradient(0,170,0,420);lk.addColorStop(0,"#d97171");lk.addColorStop(1,"#d9717100");g.strokeStyle=lk;g.lineWidth=13;g.stroke(P("M300 420C295 300 370 285 430 255C475 232 500 205 515 168C530 205 555 232 600 255C660 285 735 300 730 420"));
+fill("M10 1316C180 1312 330 1402 590 1390C420 1425 200 1350 10 1440Z",grad(10,590,"#ff5a48","#d8232f"));
+fill("M10 1476V1445C300 1380 450 1425 640 1378C790 1335 880 1295 1012 1300V1476Z",grad(300,1012,"#b3261e","#f2674f"));
+fill("M10 1476V1432C190 1355 340 1450 580 1420C770 1396 870 1348 1012 1368V1476Z",grad(10,1012,"#6d0a14","#c4202c"));
+g.strokeStyle="#fff";g.lineWidth=9;g.stroke(P("M25 1428C180 1345 320 1445 590 1391"));g.restore();
+g.strokeStyle="#9c0f1c";g.lineWidth=10;g.stroke(tepi);
+const pita=new Path2D();pita.roundRect(76,370,870,122,34);g.fillStyle="#a11a22";g.fill(pita);
+g.fillStyle="#fff";g.textAlign="center";g.textBaseline="middle";const kata=String(nm).trim().split(/\s+/),F=()=>`700 ${fs}px Arial,Helvetica,sans-serif`;let fs=72,L=[kata.join(" ")];g.font=F();
+while(fs>54&&g.measureText(L[0]).width>820){fs-=2;g.font=F()}
+if(g.measureText(L[0]).width>820){fs=52;for(;;){g.font=F();let b=1,w=1e9;for(let i=1;i<kata.length;i++){const m=Math.max(g.measureText(kata.slice(0,i).join(" ")).width,g.measureText(kata.slice(i).join(" ")).width);if(m<w){w=m;b=i}}L=[kata.slice(0,b).join(" "),kata.slice(b).join(" ")].filter(Boolean);if(fs<=24||(w<=820&&kata.length>1))break;if(kata.length<2&&g.measureText(L[0]).width<=820)break;fs-=2}}
+L.forEach((l,i)=>g.fillText(l,511,433+(i-(L.length-1)/2)*fs*1.08,820));
+g.setTransform(1,0,0,1,0,0);const q=muatQr("MYH|"+nm);const n=q.getModuleCount(),m=Math.floor(425/n),x=Math.floor((W-n*m)/2),y=327;g.fillStyle="#fff";g.fillRect(x-4*m,y-4*m,(n+8)*m,(n+8)*m);g.fillStyle="#000";for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(x+k*m,y+r*m,m,m);return c.toDataURL()}
 function unduhKartu(){const n=d.s[+$("ks").value];if(!n)return toast("Belum ada santri");const a=document.createElement("a");a.href=kartu(n);a.download="Kartu "+n.replace(/[\\/:*?"<>|]/g,"")+".png";a.click()}
-function cetakKartu(){const p=$("prt");p.innerHTML=aktif().map(i=>`<img src="${kartu(d.s[i])}" alt="">`).join("");setTimeout(()=>print(),500)}
+function cetakKartu(){const p=$("prt");p.innerHTML=aktif().map(i=>`<div><img src="${kartu(d.s[i])}" alt=""></div>`).join("");setTimeout(()=>print(),500)}
 function bunyi(teks,ok){try{AC.resume();(ok?[880,1320]:[220]).forEach((f,i)=>{const o=AC.createOscillator(),v=AC.createGain(),t=AC.currentTime+i*.15;o.frequency.value=f;v.gain.setValueAtTime(.4,t);v.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(v);v.connect(AC.destination);o.start(t);o.stop(t+.6)})}catch(e){}try{const s=new SpeechSynthesisUtterance(teks);s.lang="id-ID";speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(s),400)}catch(e){}}
 function terbaca(kode){const kin=Date.now();if(kode===akhirScan&&kin-kapan<4000)return;akhirScan=kode;kapan=kin;const n=kode.startsWith("MYH|")?kode.slice(4):"",i=d.s.indexOf(n),pesan=(t,ok,s)=>{$("qm").textContent=t;bunyi(s||t,ok)};if(i<0||d.off[i])return pesan("Kartu ini bukan santri halaqoh Anda",false);const x=new Date,hr=new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10),h=((d.h=d.h||{})[hr]=d.h[hr]||{});if(h[i]===0)return pesan(n+" sudah absen",false,"eeeeeehhhhh, kamu sudah absen");h[i]=0;hari=hr;save();draw();pesan(n+" hadir",true,"Alhamdulillah, "+n+" hadir.")}
 function tutupScan(){putar++;if(aliran)aliran.getTracks().forEach(t=>t.stop());aliran=null;const e=$("qrl");if(e&&e.remove)e.remove()}
